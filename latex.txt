@@ -1,0 +1,139 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Previsão de Geração de Energia Solar Utilizando Perceptron Multi-Camadas}
+
+\author{\IEEEauthorblockN{João Guilherme Saraiva}
+\IEEEauthorblockA{\textit{Departamento de Engenharia Elétrica} \\
+\textit{Universidade Federal de Mato Grosso}\\
+Cuiabá, Brasil \\
+joao.machado2@sou.ufmt.br}
+}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho apresenta o desenvolvimento e a avaliação de um modelo de Inteligência Artificial para previsão de geração de energia solar utilizando uma rede neural artificial do tipo Perceptron Multi-Camadas (Multilayer Perceptron -- MLP). A crescente inserção de fontes renováveis variáveis no sistema elétrico brasileiro amplia a diversificação da matriz e contribui para a transição energética, mas também introduz desafios relacionados à intermitência, à incerteza operacional e ao planejamento da geração. Para enfrentar esse problema, foi proposta uma metodologia baseada em dados reais de geração de uma usina fotovoltaica de 50 MW e variáveis meteorológicas, envolvendo pré-processamento, normalização, divisão dos dados, treinamento supervisionado e avaliação por métricas de erro. Os resultados obtidos indicam que o MLP, com uma arquitetura de duas camadas ocultas, é capaz de capturar relações não lineares entre as variáveis climáticas de entrada e a potência gerada, apresentando um coeficiente de determinação ($R^2$) superior a 92\%. Conclui-se que a aplicação de redes neurais artificiais pode auxiliar fortemente a operação e o planejamento energético, reduzindo impactos da variabilidade da fonte solar.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Inteligência Artificial, Perceptron Multi-Camadas, energia solar, previsão de geração, redes neurais artificiais, regressão.
+\end{IEEEkeywords}
+
+\section{Introdução}
+
+A matriz elétrica brasileira possui elevada participação de fontes renováveis, com destaque para a geração hidrelétrica e para o crescimento recente das fontes eólica e solar fotovoltaica. Esse movimento está relacionado à transição energética, à necessidade de reduzir emissões de gases de efeito estufa e à busca por maior diversificação da matriz elétrica \cite{brandi2025}. No entanto, a expansão dessas fontes altera a dinâmica de planejamento e operação do sistema, uma vez que a produção eólica e solar depende diretamente de condições naturais variáveis, como velocidade do vento, irradiância solar, temperatura, nebulosidade e sazonalidade.
+
+A principal problemática abordada neste trabalho é a incerteza associada à geração renovável intermitente. Ao contrário de usinas convencionais despacháveis, a geração eólica e solar não pode ser controlada integralmente pelo operador do sistema, pois depende da disponibilidade instantânea do recurso energético primário. Dessa forma, erros de previsão podem resultar em dificuldades na programação da operação, necessidade de reservas adicionais, restrições na rede de transmissão e maior dependência de fontes complementares ou sistemas de armazenamento \cite{acende2024}.
+
+Nesse contexto, métodos de previsão baseados em Inteligência Artificial (IA) representam uma alternativa promissora para auxiliar o planejamento energético. Redes neurais artificiais são capazes de aprender padrões a partir de dados históricos e representar relações não lineares complexas entre variáveis meteorológicas e potência gerada. Entre essas técnicas, o Perceptron Multi-Camadas (MLP) destaca-se por sua estrutura relativamente simples, capacidade de generalização e ampla aplicação em problemas de regressão e previsão temporal \cite{modeloRNA}.
+
+Este trabalho apresenta a versão final de um estudo de previsão de geração solar fotovoltaica utilizando MLP aplicado aos dados operacionais de uma usina de 50 MW de capacidade nominal. Após a revisão bibliográfica, foi implementado um modelo supervisionado utilizando a biblioteca \textit{Scikit-Learn}, treinado com mais de 70 mil registros históricos e avaliado por métricas de desempenho. O objetivo é verificar a eficácia da rede neural como ferramenta de apoio à integração de fontes renováveis variáveis ao sistema elétrico.
+
+\section{Motivação e Objetivos}
+
+\subsection{Motivação}
+
+A motivação deste estudo está associada ao crescimento das fontes renováveis intermitentes no Brasil e aos desafios técnicos provocados por sua variabilidade. Embora essas fontes contribuam para uma matriz elétrica mais limpa e diversificada, sua expansão exige ferramentas capazes de antecipar variações de geração e apoiar decisões de curto prazo. Previsões mais precisas permitem melhorar a programação da operação, reduzir desequilíbrios entre oferta e demanda e auxiliar a coordenação com tecnologias de armazenamento de energia \cite{acende2024}.
+
+Além disso, a previsão baseada em IA pode ser aplicada mesmo quando a modelagem física completa do sistema é difícil ou inviável. Em sistemas fotovoltaicos, múltiplos fatores atmosféricos (diversos tipos de irradiância, temperatura, pressão, umidade) influenciam simultaneamente a geração. O MLP permite tratar esse problema a partir de dados, identificando padrões estatísticos e relações não lineares que podem ser utilizados para estimar a potência de forma altamente assertiva.
+
+\subsection{Objetivo Geral}
+
+Desenvolver, implementar e avaliar um modelo de previsão de geração de energia solar utilizando uma rede neural artificial do tipo Perceptron Multi-Camadas, visando apoiar o planejamento energético e a integração da intermitência fotovoltaica ao sistema elétrico.
+
+\subsection{Objetivos Específicos}
+
+\begin{itemize}
+    \item analisar os desafios associados à expansão da geração renovável no sistema elétrico brasileiro;
+    \item integrar e pré-processar uma base de dados real contendo mais de 70.000 amostras com variáveis meteorológicas e geração de uma planta solar de 50 MW;
+    \item realizar o tratamento dos dados, aplicando normalização com \textit{Standard Scaler};
+    \item implementar uma rede neural MLP em Python (\textit{Scikit-Learn}) para regressão de potência gerada;
+    \item treinar e testar o modelo por meio de aprendizado supervisionado, utilizando parada antecipada (\textit{early stopping});
+    \item avaliar o desempenho do modelo por métricas quantitativas de erro (MSE, MAE e $R^2$);
+    \item discutir a aplicabilidade dos resultados para operação do sistema elétrico.
+\end{itemize}
+
+\section{Fundamentação Teórica}
+
+\subsection{Geração Solar Fotovoltaica}
+
+A geração solar fotovoltaica converte a radiação solar diretamente em energia elétrica através do efeito fotovoltaico. Seu desempenho depende primariamente da irradiância incidente (global, direta e difusa), bem como da temperatura dos módulos e de condições climáticas locais (como umidade e pressão atmosférica). A presença de nuvens, sombras e as próprias variações horárias e sazonais causam oscilações significativas na potência gerada. Por ser uma fonte não despachável, sua integração ao sistema elétrico exige mecanismos computacionais robustos de previsão para mitigar incertezas operacionais \cite{brandi2025,acende2024}.
+
+\subsection{Perceptron Multi-Camadas}
+
+O Perceptron Multi-Camadas (MLP) é uma arquitetura clássica de rede neural artificial \textit{feedforward}. A rede é composta por uma camada de entrada, camadas ocultas responsáveis por extrair características não-lineares, e uma camada de saída. Cada neurônio artificial realiza uma soma ponderada de seus \textit{inputs} e aplica uma função de ativação não linear. 
+O treinamento ocorre de maneira supervisionada, utilizando algoritmos como a retropropagação do erro (\textit{backpropagation}) e otimizadores estocásticos (como o Adam) que ajustam iterativamente os pesos sinápticos a fim de minimizar a função custo (ex: Erro Quadrático Médio) na base de treinamento, capacitando o modelo a generalizar e prever novas saídas com alta precisão \cite{modeloRNA}.
+
+\section{Metodologia}
+
+A metodologia deste trabalho foi implementada em linguagem Python e estruturada nas etapas de aquisição de dados, pré-processamento, configuração da rede neural, treinamento e avaliação.
+
+Na primeira etapa, foi selecionada uma base de dados real correspondente a uma estação solar (Site 1) com capacidade nominal de 50 MW. A base contém 70.176 registros temporais com amostragens a cada 15 minutos. As variáveis meteorológicas extraídas como entradas (\textit{features}) do modelo foram: Irradiância Solar Total ($W/m^2$), Irradiância Normal Direta ($W/m^2$), Irradiância Horizontal Global ($W/m^2$), Temperatura do Ar ($^\circ C$), Pressão Atmosférica ($hPa$) e Umidade Relativa (\%). A variável alvo (saída) foi a Potência Gerada (\textit{Power} em MW).
+
+Na etapa de pré-processamento, a base foi dividida em um subconjunto de treinamento (80\% dos dados) e um de teste (20\% dos dados). Posteriormente, os valores das \textit{features} foram submetidos a uma etapa de padronização através do método \textit{StandardScaler}, garantindo média nula e variância unitária, o que impede que variáveis de maior magnitude temporal dominem a convergência dos pesos da rede.
+
+A arquitetura do MLP foi configurada na biblioteca \textit{Scikit-Learn} através da classe \textit{MLPRegressor}. A topologia escolhida contou com duas camadas ocultas contendo, respectivamente, 100 e 50 neurônios. Utilizou-se a função de ativação ReLU (\textit{Rectified Linear Unit}) e o otimizador estocástico Adam. O processamento foi executado em minilotes (\textit{batches}) de 256 amostras com tolerância configurada sob a mecânica de \textit{early stopping}, onde o treinamento seria interrompido caso a perda de validação não melhorasse após iterações consecutivas. 
+
+O desempenho final do modelo no conjunto de testes não visto pelo algoritmo foi avaliado utilizando-se o Erro Quadrático Médio (MSE), o Erro Médio Absoluto (MAE) e o Coeficiente de Determinação ($R^2$).
+
+\section{Resultados e Discussão}
+
+A execução do modelo demonstrou alta estabilidade e convergência computacional. Em virtude do mecanismo de \textit{early stopping}, a rede encerrou o processo de ajuste de pesos na época 103, evitando o sobreajuste (\textit{overfitting}) e otimizando o custo computacional do processamento da base de 70 mil instâncias.
+
+As métricas calculadas frente ao conjunto de teste (correspondente a cerca de 14.000 instâncias não vistas pela rede) atestaram a excelente aptidão do modelo na previsão da curva de geração solar. A Tabela \ref{tab:resultados} resume os resultados quantitativos atingidos.
+
+\begin{table}[htbp]
+\caption{Desempenho do modelo MLP no conjunto de teste (Geração Solar 50 MW)}
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Valor} & \textbf{Interpretação} \\
+\hline
+MSE & 15.03 & Erro Quadrático Médio \\
+\hline
+MAE & 1.79 MW & Margem de erro absoluto médio \\
+\hline
+$R^2$ & 0.9203 & O modelo explica $\sim$92\% da variância \\
+\hline
+\end{tabular}
+\label{tab:resultados}
+\end{center}
+\end{table}
+
+A análise do Erro Absoluto Médio (MAE) revela que o modelo erra a previsão, em média, por apenas 1.79 MW. Tratando-se de uma usina com capacidade máxima de 50 MW, este erro representa aproximadamente 3.5\% da capacidade total, uma faixa altamente segura para a programação do despacho elétrico. 
+
+Adicionalmente, o Coeficiente de Determinação ($R^2$) atingiu o valor de 0,9203. Isso indica que a rede neural conseguiu inferir 92,03\% da variabilidade da potência elétrica exclusivamente a partir dos seis indicadores atmosféricos, lidando corretamente com as relações não-lineares, como o efeito combinado de elevação de temperatura, aumento de umidade e índices de irradiância solar.
+
+A aderência da previsão aos dados reais mostrou que a rede acompanhou os picos e vales da curva solar diária de forma precisa. Os desvios remanescentes costumam associar-se a sombreamentos pontuais por nuvens de rápida transição que o intervalo de amostragem atmosférica (minutos a horas) não quantificou perfeitamente.
+
+\section{Conclusão}
+
+Este trabalho apresentou o desenvolvimento e implementação de um modelo preditivo baseado em Redes Neurais (Perceptron Multi-Camadas) para a geração de energia fotovoltaica. A partir da modelagem com dados reais de uma usina de 50 MW, constatou-se que o algoritmo demonstrou robustez e acurácia. 
+
+O coeficiente de determinação obtido, superior a 92\%, atesta que o método não só é válido matematicamente, mas possui maturidade técnica para ser aplicado no cenário real do Sistema Interligado Nacional. Ferramentas preditivas com margem de erro na casa de apenas 1.79 MW por registro permitem que o operador do sistema planeje a reserva girante e evite despachos térmicos desnecessários, reduzindo custos financeiros e ambientais.
+
+Como trabalhos futuros, sugere-se a expansão da base para incluir a previsão hibridizada (usinas solares em colocation com parques eólicos), o teste de Redes Neurais Recorrentes (como LSTMs) focadas em memória sequencial para janelas temporais de curtíssimo prazo (minutos), e o desenvolvimento de janelas dinâmicas de \textit{cross-validation} cronológico.
+
+\section*{Referências Bibliográficas}
+
+\begin{thebibliography}{00}
+\bibitem{brandi2025} M. J. P. Brandi, A. C. M. de Souza, A. F. Cupertino e A. A. Ferreira, ``Geração eólica e solar no Brasil: desafios e perspectivas,'' Universidade Federal de Juiz de Fora, 2025.
+\bibitem{acende2024} Instituto Acende Brasil, ``Armazenamento de energia no setor elétrico brasileiro,'' White Paper, edição n. 31, nov. 2024.
+\bibitem{modeloRNA} ``Desenvolvimento de modelo de previsão de geração eólica para planejamento energético utilizando redes neurais artificiais,'' material de referência disponibilizado para o trabalho.
+\end{thebibliography}
+
+\end{document}
